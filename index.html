@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>My Business Billing</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; margin: 50px; background-color: #f0f2f5; }
+        .billing-box { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h2 { color: #1a73e8; border-bottom: 2px solid #1a73e8; padding-bottom: 10px; }
+        .form-group { margin-bottom: 15px; }
+        input { padding: 10px; width: 180px; border: 1px solid #ddd; border-radius: 5px; }
+        button { padding: 10px 20px; background-color: #1a73e8; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        button:hover { background-color: #1557b0; }
+        table { width: 100%; margin-top: 20px; border-collapse: collapse; }
+        th, td { padding: 12px; border: 1px solid #ddd; text-align: left; }
+        th { background-color: #f8f9fa; }
+
+        /* பட்டன் ஸ்டைல்கள் */
+        .btn-delete { color: #d9534f; font-weight: bold; text-decoration: none; border: 1px solid #d9534f; padding: 5px 10px; border-radius: 3px; }
+        .btn-delete:hover { background-color: #d9534f; color: white; }
+        .btn-clear { background-color: #f0ad4e; padding: 10px 15px; color: white; text-decoration: none; border-radius: 5px; font-weight: bold; }
+        .btn-print { background-color: #28a745; padding: 10px 15px; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; }
+    </style>
+</head>
+<body>
+<div class="billing-box">
+    <h2>பில்லிங் சிஸ்டம் (Billing System)</h2>
+
+    <form action="/add" method="post">
+        <div class="form-group">
+            <input type="text" name="name" placeholder="பொருள் பெயர் (Rice)" required>
+            <input type="number" name="price" placeholder="விலை (Price)" step="0.01" required>
+            <input type="number" name="qty" placeholder="அளவு (Qty)" required>
+            <button type="submit">சேர் (Add Item)</button>
+        </div>
+    </form>
+
+    <table>
+        <thead>
+        <tr>
+            <th>பொருள்</th>
+            <th>விலை (₹)</th>
+            <th>அளவு</th>
+            <th>மொத்தம் (₹)</th>
+            <th>செயல் (Action)</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="item, iterStat : ${items}">
+            <td th:text="${item.name}">பொருள் பெயர்</td>
+            <td th:text="${item.price}">0.00</td>
+            <td th:text="${item.quantity}">0</td>
+            <td th:text="${item.getTotal()}">0.00</td>
+            <td>
+                <a th:href="@{'/delete/' + ${iterStat.index}}" class="btn-delete"
+                   onclick="return confirm('இந்த பொருளை நீக்கவா?')">நீக்கு</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px;">
+        <div>
+            <a href="/clear" class="btn-clear" onclick="return confirm('முழு பில்லையும் அழிக்கவா?')">புதிய பில் (Clear)</a>
+            <button class="btn-print" onclick="window.print()" style="margin-left: 10px;">பிரிண்ட் (Print Bill)</button>
+        </div>
+
+        <h3>மொத்தத் தொகை: ₹ <span th:text="${#numbers.formatDecimal(grandTotal, 1, 2)}">0.00</span></h3>
+    </div>
+</div>
+</body>
+</html>
